@@ -1,0 +1,32 @@
+{
+  "id": "/ui",
+  "name": "supportter（サポーター）",
+  "short_name": "supportter",
+  "description": "教科・チャット・課題と学習状況を確認する学習支援アプリ",
+  "lang": "ja",
+  "start_url": "/ui",
+  "scope": "/ui",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#2b65ad",
+  "icons": [
+    {
+      "src": "/ui/assets/images/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ui/assets/images/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ui/assets/images/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

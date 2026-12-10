@@ -3,9 +3,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserLogin
-from app.security import hash_password, verify_password, create_access_token, verify_token
-from app.services.auth_services import get_current_user
+from app.schemas.user import UserCreate, UserLogin, UserUpdate
+from app.security import hash_password, verify_password, create_access_token
+from app.services.auth_services import get_current_user, get_token_user
+from app.services.account import profile_response
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -34,7 +35,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 
     if verify_password(user.password, db_user.password_hash):
         token = create_access_token(
-            db_user.id
+            db_user.id, db_user.auth_version
         )
 
         return {
@@ -46,12 +47,22 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 
 @router.get("/me")
 def me(current_user: User = Depends(get_current_user)):
-    return {
-        "id": current_user.id,
-        "username": current_user.username,
-        "email": current_user.email
-    }
+    return profile_response(current_user)
+
+@router.patch("/me")
+def update_me(
+    payload: UserUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    current_user.username = payload.username
+    db.flush()
+    response = me(current_user)
+    db.commit()
+    return response
+
 
 @router.get("/test-token")
-def test_token(token: str):
-    return verify_token(token)
+def test_token(token: str, db: Session = Depends(get_db)):
+    user = get_token_user(token, db)
+    return user.id if user else None

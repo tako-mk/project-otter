@@ -1,19 +1,31 @@
 from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.security import verify_token, oauth2_scheme
+from app.models.user import User
+from app.security import bearer_scheme, decode_access_token
 
-# user取得
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    user_id = verify_token(token)
 
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="認証に失敗しました")
+def get_token_user(token: str, db: Session) -> User | None:
+    payload = decode_access_token(token)
+    if payload is None:
+        return None
+    user = db.get(User, int(payload["sub"]))
+    if user is None or user.auth_version != payload.get("ver", 0):
+        return None
+    return user
 
-    db_user = db.query(User).filter(User.id == user_id).first()
 
-    if db_user is None:
-        raise HTTPException(status_code=401, detail="ユーザーが存在しません")
-
-    return db_user
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    user = get_token_user(credentials.credentials, db) if credentials else None
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="認証に失敗しました。もう一度ログインしてください。",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user

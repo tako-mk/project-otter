@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#2b65ad">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="supportter">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/ui/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/ui/assets/images/app-icon-180.png">
+  <title>supportter（サポーター）</title>
+  <link rel="icon" type="image/png" href="/ui/assets/images/main-icon-cropped.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="/ui/assets/styles.css?v=0aa2a057154b">
+  <script src="/ui/assets/site-config.js?v=7581751edcb4" defer></script>
+  <script src="/ui/assets/channel-member-settings.js?v=d06ffc83d686" defer></script>
+  <script src="/ui/assets/channel-members.js?v=cf5e0f208eb0" defer></script>
+  <script src="/ui/assets/mobile.js?v=6a5644036fa9" defer></script>
+  <script src="/ui/assets/pwa.js?v=5969581c43e3" defer></script>
+  <script src="/ui/assets/panels.js?v=5299a654cf9b" defer></script>
+  <script src="/ui/assets/my-assignments.js?v=26d802d4b436" defer></script>
+  <script src="/ui/assets/learning-progress.js?v=ae621b81dd0c" defer></script>
+  <script src="/ui/assets/learning-feedback.js?v=d80bc011b043" defer></script>
+  <script src="/ui/assets/live-posts.js?v=0048e6980a77" defer></script>
+  <script src="/ui/assets/search.js?v=440bec492b8d" defer></script>
+  <script src="/ui/assets/images.js?v=820ca62be2a9" defer></script>
+  <script src="/ui/assets/post-files.js?v=b1a4660690c4" defer></script>
+  <script src="/ui/assets/feedback.js?v=bd33cd32b3ae" defer></script>
+  <script src="/ui/assets/notifications.js?v=8a4a863af7c2" defer></script>
+  <script src="/ui/assets/app.js?v=73838d423405" defer></script>
+</head>
+<body>
+  <section id="auth-view" class="auth-layout">
+    <div class="auth-story">
+      <a class="brand" href="/ui" aria-label="supportter（サポーター）"><img class="brand-mark" src="/ui/assets/images/main-icon-cropped.png" alt="" width="40" height="40"> supportter</a>
+      <div class="story-copy"><h1>supportter</h1><p>教科・チャンネル・課題の管理</p></div>
+    </div>
+    <div class="auth-content">
+      <form id="auth-form" class="auth-form">
+        <h2 id="auth-title">ログイン</h2>
+        <p id="invite-auth-note" class="muted" role="status" hidden>グループへの招待が届いています。ログインまたはアカウント登録後に参加内容を確認できます。</p>
+        <p id="auth-description" class="muted">登録したアカウントでログインしてください。</p>
+        <label id="username-label" hidden>ユーザー名<input id="username" name="username" autocomplete="username" maxlength="100"></label>
+        <label id="user-type-label" hidden>アカウントの種類<select id="user-type" name="user_type" disabled><option value="student">生徒</option><option value="teacher">教員</option></select></label>
+        <label>メールアドレス<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+        <p id="auth-error" class="form-error" role="alert"></p>
+        <button id="auth-submit" class="primary" type="submit">ログイン</button>
+        <button id="auth-toggle" class="text-button" type="button">アカウントを作成</button>
+        <button id="install-from-login" class="quiet-button" type="button" hidden>ホーム画面に追加</button>
+        <p class="auth-note">教員・生徒のアカウントを登録できます。クラスの作成・招待は教員が行います。</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="workspace" class="workspace" hidden>
+    <header class="topbar">
+      <button id="mobile-menu-toggle" class="quiet-button mobile-only mobile-menu-toggle" type="button" aria-label="グループ・教科一覧を開く" aria-expanded="false" aria-controls="group-panel subject-panel">☰</button>
+      <a href="/ui" class="brand" aria-label="supportter（サポーター）"><img class="brand-mark" src="/ui/assets/images/main-icon-cropped.png" alt="" width="40" height="40"> supportter</a>
+      <span class="topbar-label">学習管理</span>
+      
+      <div class="topbar-actions">
+        <button id="install-app" class="quiet-button install-app" type="button" aria-label="ホーム画面に追加" title="ホーム画面に追加" hidden>＋<span> アプリを追加</span></button>
+        <button id="open-notifications" class="notification-bell quiet-button" type="button" aria-label="通知" aria-haspopup="dialog" aria-controls="notifications-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notification-unread-count" class="notification-count" hidden></span></button>
+        <button id="account-settings" class="account-button" type="button" aria-label="ユーザー設定を開く" aria-haspopup="dialog" aria-controls="user-settings-dialog">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">
+            <svg data-role-icon="teacher" class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21l4-5 4 5M7 7h10M7 11h6"/></svg>
+            <svg data-role-icon="student" class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M2 9l10-5 10 5-10 5-10-5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg>
+            <svg data-role-icon="other" class="role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" hidden><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/></svg>
+          </span>
+          <span class="account-summary"><span id="account-name"></span><span id="account-role"></span></span>
+          <span class="settings-chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </header>
+    <aside id="group-panel" class="group-rail" aria-labelledby="group-list-title">
+      <button id="mobile-menu-close" class="quiet-button mobile-only" type="button">一覧を閉じる ×</button>
+      <div class="group-rail-heading"><h2 id="group-list-title">グループ</h2><button id="toggle-group-reorder" class="group-order-toggle" type="button" aria-pressed="false" hidden>並び替え</button></div>
+      <p id="group-order-help" class="group-order-help" hidden>同じ親のグループを、ハンドルをドラッグして移動できます。順序は全メンバーに共通です。</p>
+      <nav id="group-list" aria-label="所属グループ"></nav>
+      <nav id="group-breadcrumbs" class="group-breadcrumbs" aria-label="選択中グループの階層" hidden></nav>
+      <footer class="group-rail-footer">
+        <button id="create-child-group" class="group-rail-action" type="button" hidden>＋ 子グループを作成</button>
+        <div id="group-global-actions"></div>
+      </footer>
+    </aside>
+    <aside id="subject-panel" class="sidebar">
+      <button id="open-my-assignments" class="quiet-button my-assignments-link" type="button" aria-pressed="false" hidden>▤ 自分の課題</button>
+      <button id="open-learning-progress" class="quiet-button my-assignments-link" type="button" aria-pressed="false" hidden>学習状況</button>
+      <button id="open-learning-feedback" class="quiet-button my-assignments-link learning-feedback-link" type="button" aria-pressed="false" hidden>AIフィードバック</button>
+      <p class="eyebrow">グループ</p>
+      <h1 id="group-name">グループ</h1>
+      <p id="group-caption" class="sidebar-caption"></p>
+      <form id="group-search-form" class="group-search-form" hidden>
+        <label for="group-search-query" id="group-search-label">クラス内を検索</label>
+        <input id="group-search-query" type="search" maxlength="500" list="search-channel-options" placeholder="検索 / channel:連絡" autocomplete="off">
+        <datalist id="search-channel-options"></datalist><button type="submit" class="quiet-button">検索</button>
+      </form>
+      <div class="group-actions"><button id="create-subject" class="quiet-button" type="button" hidden>＋ 教科を作成</button><button id="manage-subjects" class="quiet-button" type="button" hidden>教科を管理</button><button id="open-group-settings" class="quiet-button" type="button" hidden>グループ設定</button><button id="manage-group-invitations" class="quiet-button" type="button" hidden>メンバーを招待</button></div>
+      <div id="channel-tree" class="channel-tree"></div>
+      <footer class="sidebar-footer"><span class="connection-dot"></span><span id="role-label"></span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+    </aside>
+    <main class="main-panel">
+      <p id="pwa-network-status" class="network-banner" role="status" hidden>オフラインです。通信が戻ってから送信・提出してください。</p>
+      <header class="channel-header">
+        <div><p id="subject-name" class="eyebrow">チャンネル</p><h2 id="channel-name">ワークスペース</h2></div>
+        <div class="header-actions"><span id="post-live-status" class="post-live-status" role="status" hidden></span><button id="search-this-channel" class="quiet-button" type="button" hidden>このチャネルを検索</button><button id="refresh" class="quiet-button" title="一覧を更新">↻ 更新</button><button id="new-assignment" class="primary compact" hidden>＋ 課題を作成</button></div>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="post-history-controls" class="post-history-controls" hidden><button id="load-older-posts" class="quiet-button" type="button">以前の投稿を読み込む</button><button id="load-newer-posts" class="quiet-button" type="button" hidden>新しい側の投稿を読み込む</button><span id="post-history-status" role="status"></span></div>
+      <button id="new-posts-banner" class="new-posts-banner" type="button" hidden>新しい投稿があります ↓</button>
+      <div id="main-content" class="main-content"><div class="empty-state"><span class="empty-icon">#</span><h3>チャンネルを選択してください</h3><p>左側でグループとチャンネルを選んでください。</p></div></div>
+      <p id="channel-group-note" class="channel-readonly-note" role="note" hidden>参加メンバーとこの教科の教員だけが閲覧・投稿できるグループチャネルです。</p>
+      <p id="channel-readonly-note" class="channel-readonly-note" role="note" hidden>この連絡チャネルには教員のみ投稿できます。</p>
+      <form id="post-form" class="composer" hidden>
+        <label for="post-content" class="sr-only">投稿本文</label>
+        <textarea id="post-content" name="content" aria-describedby="post-input-hint" rows="2" placeholder="このチャンネルにメッセージを書く…"></textarea>
+        <div class="composer-footer"><span id="post-input-hint">Shift+Enterで改行 / Enterで送信</span><button class="primary compact" type="submit">送信</button></div>
+      </form>
+    </main>
+    <aside id="detail-panel" class="detail-panel" aria-label="課題の詳細">
+      <div class="detail-intro"><h2>課題の詳細</h2><p>課題を選択すると、詳細と提出履歴を表示します。</p></div>
+    </aside>
+    <button id="mobile-menu-backdrop" class="mobile-menu-backdrop" type="button" tabindex="-1" aria-label="一覧を閉じる" hidden></button>
+    <nav class="mobile-bottom-nav mobile-only" aria-label="メインメニュー">
+      <button id="mobile-open-menu" type="button" aria-expanded="false" aria-controls="group-panel subject-panel"><span aria-hidden="true">☰</span>一覧</button>
+      <button id="mobile-open-channel" type="button"><span aria-hidden="true">#</span>チャネル</button>
+      <button id="mobile-open-assignments" type="button" hidden><span aria-hidden="true">▤</span>課題</button>
+      <button id="mobile-open-progress" type="button" hidden><span aria-hidden="true">▥</span>学習</button>
+      <button id="mobile-open-notifications" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>通知<span id="mobile-unread-indicator" class="mobile-unread-indicator" hidden>未読あり</span></button>
+    </nav>
+    <div class="panel-resizer" data-panel-resizer="groups" role="separator" aria-orientation="vertical" aria-label="グループ一覧の幅" aria-controls="group-panel" tabindex="0" title="ドラッグで幅を調整 / ダブルクリックで初期幅に戻す"></div>
+    <div class="panel-resizer" data-panel-resizer="subjects" role="separator" aria-orientation="vertical" aria-label="教科・チャネル一覧の幅" aria-controls="subject-panel" tabindex="0" title="ドラッグで幅を調整 / ダブルクリックで初期幅に戻す"></div>
+    <div class="panel-resizer" data-panel-resizer="detail" role="separator" aria-orientation="vertical" aria-label="課題の詳細欄の幅" aria-controls="detail-panel" tabindex="0" title="ドラッグで幅を調整 / ダブルクリックで初期幅に戻す"></div>
+  </div>
+
+  <dialog id="pwa-install-dialog" aria-labelledby="pwa-install-title"><header class="dialog-heading"><h2 id="pwa-install-title">ホーム画面に追加</h2><button id="close-pwa-install" class="quiet-button" type="button" aria-label="閉じる">×</button></header><p id="pwa-install-message" class="preserve-lines"></p></dialog>
+
+  <dialog id="notifications-dialog" class="notifications-dialog" aria-labelledby="notifications-title">
+    <header class="dialog-heading"><h2 id="notifications-title">通知</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <div class="notification-tools"><label><input id="notifications-unread-only" type="checkbox">未読のみ</label><button id="refresh-notifications" class="quiet-button" type="button">更新</button><button id="read-all-notifications" class="quiet-button" type="button">すべて既読</button></div>
+    <p id="notifications-status" class="muted" role="status"></p><p id="notifications-error" class="form-error" role="alert"></p>
+    <div id="notifications-list"></div><button id="more-notifications" class="quiet-button" type="button" hidden>もっと表示</button>
+  </dialog>
+
+  <dialog id="user-settings-dialog" class="user-settings-dialog" aria-labelledby="user-settings-title">
+    <div class="settings-layout">
+      <header class="dialog-heading settings-header"><h2 id="user-settings-title">ユーザー設定</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+      <nav class="settings-navigation" aria-label="設定">
+        <div class="settings-tabs" role="tablist" aria-label="設定項目">
+          <button id="settings-tab-profile" data-settings-tab="profile" role="tab" aria-controls="settings-panel-profile" aria-selected="true" type="button">プロフィール</button>
+          <button id="settings-tab-email" data-settings-tab="email" role="tab" aria-controls="settings-panel-email" aria-selected="false" tabindex="-1" type="button">メールアドレス</button>
+          <button id="settings-tab-password" data-settings-tab="password" role="tab" aria-controls="settings-panel-password" aria-selected="false" tabindex="-1" type="button">パスワード</button>
+        </div>
+        <div class="settings-footer"><button id="logout" class="quiet-button logout-button" type="button">ログアウト</button></div>
+      </nav>
+      <div class="settings-content">
+        <section id="settings-panel-profile" role="tabpanel" aria-labelledby="settings-tab-profile">
+          <h3>プロフィール</h3>
+          <form id="user-settings-form" class="dialog-form">
+            <label>ユーザー名<input name="username" autocomplete="nickname" required></label>
+            <dl class="settings-details"><div><dt>アカウント種別</dt><dd id="settings-role"></dd></div></dl>
+            <p class="form-error" role="alert"></p><p id="settings-status" class="settings-success" role="status"></p>
+            <div class="settings-actions"><button type="submit" class="primary compact">保存</button></div>
+          </form>
+        </section>
+        <section id="settings-panel-email" role="tabpanel" aria-labelledby="settings-tab-email" hidden>
+          <h3>メールアドレス</h3>
+          <dl class="settings-details"><div><dt>現在のメールアドレス</dt><dd id="settings-email"></dd></div></dl>
+          <div id="email-change-pending" class="email-pending" hidden><p id="pending-email-description"></p><button id="cancel-email-change" class="quiet-button" type="button">変更申請を取り消す</button></div>
+          <form id="email-settings-form" class="dialog-form settings-section-form">
+            <label>新しいメールアドレス<input name="email" type="email" autocomplete="email" required></label>
+            <label>現在のパスワード<input name="current_password" type="password" data-password autocomplete="current-password" required></label>
+            <label class="password-visibility"><input class="settings-password-toggle" type="checkbox">パスワードを表示</label>
+            <p class="muted">確認メールのリンクを開くと変更が確定します。確定後は、新しいメールアドレスで再ログインしてください。</p>
+            <p class="form-error" role="alert"></p><p id="email-settings-status" class="settings-success" role="status"></p>
+            <div class="settings-actions"><button type="submit" class="primary compact">確認メールを送信</button></div>
+          </form>
+        </section>
+        <section id="settings-panel-password" role="tabpanel" aria-labelledby="settings-tab-password" hidden>
+          <h3>パスワード変更</h3>
+          <form id="password-settings-form" class="dialog-form">
+            <label>現在のパスワード<input name="current_password" type="password" data-password autocomplete="current-password" required></label>
+            <label>新しいパスワード<input name="new_password" type="password" data-password autocomplete="new-password" minlength="15" maxlength="72" aria-describedby="new-password-hint" required></label>
+            <p id="new-password-hint" class="muted">15文字以上で入力してください。英数字、記号、空白を使用できます。</p>
+            <label>新しいパスワード（確認）<input name="confirm_password" type="password" data-password autocomplete="new-password" required></label>
+            <label class="password-visibility"><input class="settings-password-toggle" type="checkbox">パスワードを表示</label>
+            <p class="muted">変更すると、ほかのタブや端末のログインは無効になります。</p>
+            <p class="form-error" role="alert"></p><p id="password-settings-status" class="settings-success" role="status"></p>
+            <div class="settings-actions"><button type="submit" class="primary compact">パスワードを変更</button></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="subject-list-dialog" class="subject-dialog" aria-labelledby="subject-list-title">
+    <header class="dialog-heading"><h2 id="subject-list-title">教科を管理</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <p id="subject-list-group" class="muted"></p>
+    <p class="muted">このグループの教科を管理できます。自分が参加していない教科も表示します。</p>
+    <button id="subject-list-create" class="primary compact" type="button">＋ 教科を作成</button>
+    <p id="subject-list-error" class="form-error" role="alert"></p>
+    <div id="managed-subject-list"></div>
+  </dialog>
+
+  <dialog id="subject-create-dialog" class="subject-dialog" aria-labelledby="subject-create-title">
+    <header class="dialog-heading"><h2 id="subject-create-title">教科を作成</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <p id="subject-create-group" class="muted"></p>
+    <p id="subject-create-status" class="muted" role="status"></p>
+    <p id="subject-create-load-error" class="form-error" role="alert"></p>
+    <form id="subject-create-form" class="dialog-form" hidden>
+      <label>教科名<input name="name" required maxlength="100" placeholder="例：数学"></label>
+      <label>参加者を検索<input id="subject-create-search" type="search" placeholder="ユーザー名で検索"></label>
+      <p class="muted">グループ内の担当教員を1人以上選んでください。受講生徒も一緒に選べます。「一般」チャネルを自動で作成します。</p>
+      <p id="subject-create-count" class="muted" role="status"></p>
+      <div id="subject-create-roster" class="subject-roster"></div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">教科を作成</button>
+    </form>
+  </dialog>
+
+  <dialog id="subject-settings-dialog" class="subject-dialog" aria-labelledby="subject-settings-title">
+    <header class="dialog-heading"><h2 id="subject-settings-title">教科設定</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <p id="subject-settings-context" class="muted"></p>
+    <div class="group-settings-tabs" role="tablist" aria-label="教科設定項目">
+      <button type="button" id="subject-tab-general" data-subject-tab="general" role="tab" aria-selected="true" aria-controls="subject-panel-general">基本設定</button>
+      <button type="button" id="subject-tab-members" data-subject-tab="members" role="tab" aria-selected="false" aria-controls="subject-panel-members" tabindex="-1">参加者</button>
+      <button type="button" id="subject-tab-delete" data-subject-tab="delete" role="tab" aria-selected="false" aria-controls="subject-panel-delete" tabindex="-1">教科削除</button>
+    </div>
+    <p id="subject-settings-status" class="muted" role="status"></p>
+    <p id="subject-settings-error" class="form-error" role="alert"></p>
+    <div id="subject-settings-content" hidden>
+      <section id="subject-panel-general" role="tabpanel" aria-labelledby="subject-tab-general">
+        <form id="subject-rename-form" class="dialog-form"><label>教科名<input name="name" required maxlength="100"></label><p class="form-error" role="alert"></p><button type="submit" class="primary compact">名前を保存</button></form>
+      </section>
+      <section id="subject-panel-members" role="tabpanel" aria-labelledby="subject-tab-members" hidden>
+        <form id="subject-members-form" class="dialog-form">
+          <label>参加者を検索<input id="subject-members-search" type="search" placeholder="ユーザー名で検索"></label>
+          <p class="muted">担当教員を1人以上選び、受講生徒を設定してください。チェックを外すとこの教科へアクセスできなくなります。グループへの所属と投稿・提出履歴は残ります。</p>
+          <p id="subject-members-count" class="muted" role="status"></p>
+          <div id="subject-members-roster" class="subject-roster"></div>
+          <p class="form-error" role="alert"></p><button type="submit" class="primary compact">参加者を保存</button>
+        </form>
+      </section>
+      <section id="subject-panel-delete" role="tabpanel" aria-labelledby="subject-tab-delete" hidden>
+        <h3>教科を削除</h3><p class="muted">削除すると、全参加者がこの教科のチャネル・投稿・課題・提出・添付にアクセスできなくなります。記録はDBに保持します。この画面から元に戻すことはできません。</p>
+        <form id="subject-delete-form" class="dialog-form subject-delete-form">
+          <label>確認のため、教科名を入力<input name="confirm_name" required autocomplete="off" spellcheck="false"></label>
+          <label class="group-confirm-check"><input name="acknowledged" type="checkbox" required>全参加者がこの教科を利用できなくなることを確認しました</label>
+          <p class="form-error" role="alert"></p><button type="submit" class="danger-button" disabled>この教科を削除</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="group-settings-dialog" class="group-settings-dialog" aria-labelledby="group-settings-title">
+    <header class="dialog-heading"><h2 id="group-settings-title">グループ設定</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <p id="group-settings-context" class="muted"></p>
+    <div class="group-settings-tabs" role="tablist" aria-label="グループ設定項目">
+      <button type="button" id="group-tab-general" data-group-tab="general" role="tab" aria-selected="true" aria-controls="group-panel-general">基本設定</button>
+      <button type="button" id="group-tab-members" data-group-tab="members" role="tab" aria-selected="false" aria-controls="group-panel-members" tabindex="-1">メンバー</button>
+      <button type="button" id="group-tab-delete" data-group-tab="delete" role="tab" aria-selected="false" aria-controls="group-panel-delete" tabindex="-1">グループ削除</button>
+    </div>
+    <p id="group-settings-status" class="muted" role="status"></p>
+    <p id="group-settings-error" class="form-error" role="alert"></p>
+    <div id="group-settings-content" hidden>
+      <section id="group-panel-general" role="tabpanel" aria-labelledby="group-tab-general">
+        <form id="rename-group-form" class="dialog-form">
+          <label>グループ名<input name="name" required maxlength="100"></label>
+          <p class="form-error" role="alert"></p>
+          <button type="submit" class="primary compact">名前を保存</button>
+        </form>
+      </section>
+      <section id="group-panel-members" role="tabpanel" aria-labelledby="group-tab-members" hidden>
+        <div class="group-member-tools"><label>メンバーを検索<input id="group-member-search" type="search" placeholder="ユーザー名で検索"></label><button id="refresh-group-settings" class="quiet-button" type="button">一覧を更新</button></div>
+        <p id="group-member-count" class="muted"></p>
+        <p class="muted">所属教科を変更したり、このグループから所属解除したりできます。アカウントの種類は変更しません。</p>
+        <div id="group-settings-members"></div>
+      </section>
+      <section id="group-panel-delete" role="tabpanel" aria-labelledby="group-tab-delete" hidden>
+        <h3>グループを削除</h3>
+        <p>削除すると、全メンバーの一覧からグループが消え、投稿・課題・提出・添付ファイルにアクセスできなくなります。記録はDBに保持します。この画面から元に戻すことはできません。</p>
+        <p id="group-delete-children" class="form-error"></p>
+        <form id="delete-group-form" class="dialog-form">
+          <label>確認のため、グループ名を入力<input name="confirm_name" required autocomplete="off" spellcheck="false"></label>
+          <label class="group-confirm-check"><input name="acknowledged" type="checkbox" required>このグループが全メンバーから利用できなくなることを確認しました</label>
+          <p class="form-error" role="alert"></p>
+          <button type="submit" class="danger-button" disabled>このグループを削除</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="create-group-dialog" aria-labelledby="create-group-title">
+    <form id="create-group-form" class="dialog-form">
+      <div class="dialog-heading"><h2 id="create-group-title">グループを作成</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></div>
+      <label>グループ名<input name="name" required maxlength="100" placeholder="例：1年A組"></label>
+      <label>親グループ<select name="parent_id"><option value="">なし</option></select></label>
+      <p class="muted">作成者は自動で参加します。「全体」の教科と「一般」チャネルが作成されます。子グループへの参加者は親にも自動参加します。親のメンバーは子には自動参加しません。</p>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">作成する</button>
+    </form>
+  </dialog>
+
+  <dialog id="group-invitations-dialog" aria-labelledby="group-invitations-title">
+    <div class="dialog-heading"><h2 id="group-invitations-title">メンバーを招待</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></div>
+    <p id="invitation-group-name" class="muted"></p>
+    <form id="group-invitation-form" class="dialog-form">
+      <fieldset class="invitation-subjects"><legend>一緒に参加する教科</legend><div id="invitation-subject-options"></div></fieldset>
+      <p class="muted">自分が所属する教科を選べます。選ばなければグループへの参加のみになります。リンクを知っている人が参加できるため、対象のメンバーに共有してください。</p>
+      <label>招待の有効期限<select name="expires_in_days"><option value="1">1日</option><option value="7" selected>7日</option><option value="30">30日</option></select></label>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">招待リンクを発行</button>
+    </form>
+    <div id="created-invitation" class="created-invitation" hidden>
+      <label>招待リンク<input id="invitation-link" readonly></label>
+      <p id="invitation-link-expiry" class="muted"></p>
+      <button id="copy-invitation-link" class="quiet-button" type="button">リンクをコピー</button>
+      <p class="muted">リンクはこの画面を閉じる前にコピーしてください。</p>
+      <p id="invitation-copy-status" role="status" class="muted"></p>
+    </div>
+    <h3 class="invitation-list-heading">有効な招待</h3>
+    <p id="invitation-management-error" class="form-error" role="alert"></p>
+    <div id="group-invitation-list" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="join-group-dialog" aria-labelledby="join-group-title">
+    <div class="dialog-heading"><h2 id="join-group-title">グループに参加</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></div>
+    <form id="preview-invitation-form" class="dialog-form">
+      <label>招待リンクまたは招待コード<input name="code" required autocomplete="off" spellcheck="false" maxlength="2048"></label>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">招待内容を確認</button>
+    </form>
+    <form id="join-group-form" class="dialog-form invitation-preview" hidden>
+      <h3 id="join-group-name"></h3>
+      <p id="join-group-ancestors" class="muted" hidden></p>
+      <p id="join-group-subjects" class="muted"></p>
+      <p id="join-group-expiry" class="muted"></p>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">参加する</button>
+    </form>
+  </dialog>
+
+  <dialog id="channel-settings-dialog" aria-labelledby="channel-settings-title">
+    <header class="dialog-heading"><h2 id="channel-settings-title">チャネル設定</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <p id="channel-settings-context" class="muted"></p>
+    <div class="group-settings-tabs" role="tablist" aria-label="チャネル設定項目">
+      <button id="channel-tab-general" data-channel-tab="general" role="tab" aria-selected="true" aria-controls="channel-panel-general" type="button">名前変更</button>
+      <button id="channel-tab-members" data-channel-tab="members" role="tab" aria-selected="false" aria-controls="channel-panel-members" tabindex="-1" type="button" hidden>メンバー</button>
+      <button id="channel-tab-delete" data-channel-tab="delete" role="tab" aria-selected="false" aria-controls="channel-panel-delete" tabindex="-1" type="button">チャネル削除</button>
+    </div>
+    <p id="channel-settings-status" class="muted" role="status"></p>
+    <p id="channel-settings-error" class="form-error" role="alert"></p>
+    <div id="channel-settings-content" hidden>
+      <section id="channel-panel-general" role="tabpanel" aria-labelledby="channel-tab-general">
+        <form id="channel-rename-form" class="dialog-form"><label>チャネル名<input name="name" required maxlength="100"></label><p class="form-error" role="alert"></p><button type="submit" class="primary compact">名前を保存</button></form>
+      </section>
+      <section id="channel-panel-members" role="tabpanel" aria-labelledby="channel-tab-members" hidden>
+        <p class="muted">この教科に参加済みのクラスメンバーを追加・解除できます。教員は自動参加のため解除できません。</p>
+        <p class="muted">追加した人は過去の投稿・添付も閲覧できます。全員の選択を外すと、教員だけが利用できるチャネルになります。</p>
+        <form id="channel-settings-members-form" class="dialog-form">
+          <label>メンバーを検索<input id="channel-settings-member-search" type="search" maxlength="100" autocomplete="off" disabled></label>
+          <p id="channel-settings-member-count" class="muted"></p>
+          <p id="channel-settings-inactive-members" class="muted" hidden></p>
+          <p id="channel-settings-member-status" class="muted" role="status"></p>
+          <p class="form-error" role="alert"></p>
+          <div id="channel-settings-member-list" class="channel-member-list"></div>
+          <button type="submit" class="primary compact" disabled>メンバーを保存</button>
+          <button id="reload-channel-members" type="button" class="quiet-button">最新のメンバーを読み込む</button>
+          <p class="muted">再読み込みすると、保存していない選択は取り消されます。</p>
+        </form>
+      </section>
+      <section id="channel-panel-delete" role="tabpanel" aria-labelledby="channel-tab-delete" hidden>
+        <p class="muted">削除すると、全メンバーがこのチャネルの投稿・課題・提出・添付にアクセスできなくなります。記録はDBに保持します。この画面から元に戻すことはできません。</p>
+        <form id="channel-delete-form" class="dialog-form channel-delete-form">
+          <label>確認のため、チャネル名を入力<input name="confirm_name" required autocomplete="off" spellcheck="false"></label>
+          <label class="group-confirm-check"><input name="acknowledged" type="checkbox" required>全メンバーがこのチャネルを利用できなくなることを確認しました</label>
+          <p class="form-error" role="alert"></p><button type="submit" class="danger-button" disabled>このチャネルを削除</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="channel-dialog">
+    <form id="channel-form" class="dialog-form">
+      <div class="dialog-heading"><h2>チャンネルを作成</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></div>
+      <p id="channel-subject" class="muted"></p>
+      <label>チャンネル名<input name="name" required maxlength="100" placeholder="例：授業の連絡"></label>
+      <label>種類<select name="channel_type"><option value="chat">チャット</option><option value="announcement">連絡（教員のみ投稿可）</option><option value="group">グループ（メンバー限定）</option><option value="assignment">課題</option></select></label>
+      <fieldset id="channel-member-picker" class="channel-member-picker" hidden>
+        <legend>参加メンバー</legend>
+        <p class="muted">この教科に参加しているクラスメンバーから選択してください。選択したメンバーと、この教科の教員だけが閲覧・投稿できます。</p>
+        <label>メンバーを検索<input id="channel-member-search" type="search" maxlength="100" autocomplete="off"></label>
+        <p id="channel-member-status" class="muted" role="status"></p>
+        <p id="channel-member-error" class="channel-member-error" role="alert"></p>
+        <button id="retry-channel-members" class="quiet-button" type="button" hidden>メンバーを再取得</button>
+        <div id="channel-member-list" class="channel-member-list"></div>
+      </fieldset>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">作成する</button>
+    </form>
+  </dialog>
+
+  <dialog id="assignment-settings-dialog" class="assignment-settings-dialog" aria-labelledby="assignment-settings-title">
+    <header class="dialog-heading"><h2 id="assignment-settings-title">課題の編集・削除</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></header>
+    <div class="group-settings-tabs" role="tablist" aria-label="課題設定項目">
+      <button id="assignment-tab-edit" data-assignment-tab="edit" role="tab" aria-selected="true" aria-controls="assignment-panel-edit" type="button">編集</button>
+      <button id="assignment-tab-delete" data-assignment-tab="delete" role="tab" aria-selected="false" aria-controls="assignment-panel-delete" tabindex="-1" type="button">削除</button>
+    </div>
+    <p id="assignment-settings-status" class="muted" role="status"></p><p id="assignment-settings-error" class="form-error" role="alert"></p>
+    <div id="assignment-settings-content" hidden>
+      <section id="assignment-panel-edit" role="tabpanel" aria-labelledby="assignment-tab-edit">
+        <form id="assignment-edit-form" class="dialog-form">
+          <label>タイトル<input name="title" required maxlength="200"></label>
+          <label>説明<textarea name="description" rows="5"></textarea></label>
+          <label>締切（日本時間・省略可）<input type="datetime-local" name="deadline" step="1"></label>
+          <label>満点（空欄なら点数評価なし）<input type="number" name="max_points" min="1" max="100000" step="1"></label>
+          <p class="muted">締切を変更すると、提出済みの遅延判定も新しい締切で更新します。</p>
+          <p class="form-error" role="alert"></p><button type="submit" class="primary">変更を保存</button>
+        </form>
+      </section>
+      <section id="assignment-panel-delete" role="tabpanel" aria-labelledby="assignment-tab-delete" hidden>
+        <p class="muted">削除すると、生徒はこの課題を閲覧・提出できなくなります。提出履歴と添付ファイルの記録は保持します。この画面から元に戻すことはできません。</p>
+        <form id="assignment-delete-form" class="dialog-form subject-delete-form">
+          <label>確認のため、課題タイトルを入力<input name="confirm_title" required autocomplete="off"></label>
+          <label class="group-confirm-check"><input name="acknowledged" type="checkbox" required>全員がこの課題を利用できなくなることを確認しました</label>
+          <p class="form-error" role="alert"></p><button type="submit" class="danger-button" disabled>この課題を削除</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="assignment-dialog">
+    <form id="assignment-form" class="dialog-form">
+      <div class="dialog-heading"><h2>課題を作成</h2><button type="button" class="quiet-button close-dialog" aria-label="閉じる">×</button></div>
+      <label>タイトル<input name="title" required maxlength="200" placeholder="例：第1回レポート"></label>
+      <label>説明<textarea name="description" rows="5" placeholder="課題の内容や提出方法"></textarea></label>
+      <label>締切（日本時間・省略可）<input type="datetime-local" name="deadline"></label>
+      <label>満点（空欄なら点数評価なし）<input type="number" name="max_points" min="1" max="100000" step="1"></label>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="primary">課題を作成する</button>
+    </form>
+  </dialog>
+
+  <template id="assignment-detail-template">
+    <div class="detail-body">
+      <button class="detail-back quiet-button" type="button">← 課題一覧</button>
+      <p class="eyebrow">課題</p><h2 class="assignment-title"></h2>
+      <p class="assignment-deadline deadline"></p>
+      <p class="assignment-points muted"></p>
+      <p class="assignment-description preserve-lines"></p>
+      <div class="assignment-management" hidden><button type="button" class="quiet-button edit-assignment">編集・削除</button></div>
+      <section class="submission-overview" hidden aria-label="提出状況">
+        <div class="section-heading"><h3>提出状況</h3><button type="button" class="quiet-button refresh-submission-status">更新</button></div>
+        <p class="submission-summary muted" role="status"></p>
+        <p class="muted">現在の受講生徒を表示します。名前を選ぶと提出履歴を絞り込めます。</p>
+        <label class="sr-only" for="submission-status-search">生徒名で検索</label><input id="submission-status-search" class="submission-status-search" type="search" placeholder="生徒名で検索">
+        <label class="sr-only" for="submission-status-filter">提出状況で絞り込み</label><select id="submission-status-filter" class="submission-status-filter"><option value="">すべての状況</option value="not_submitted">未提出</option><option value="submitted">提出済み</option><option value="late">締切後提出</option></select>
+        <label class="sr-only" for="grading-status-filter">評価状況で絞り込み</label><select id="grading-status-filter" class="grading-status-filter"><option value="">すべての評価状況</option><option value="ungraded">未評価</option><option value="graded">評価済み（未返却・変更あり）</option><option value="returned">返却済み</option></select>
+        <div class="submission-status-list" aria-live="polite"></div>
+      </section>
+      <section class="submission-section">
+        <div class="section-heading"><h3 class="history-title"></h3><span class="history-count"></span></div>
+        <label class="history-filter-label" hidden>生徒を選択<select class="history-student-filter"><option value="">全員の履歴</option></select></label>
+        <div class="submission-history"></div>
+      </section>
+      <form class="submission-form" hidden>
+        <label>提出内容<textarea name="content" rows="5" placeholder="本文を入力、またはファイルを添付してください。"></textarea></label>
+        <fieldset class="reuse-files" hidden><legend>前回の添付を使う</legend><div class="reuse-options"></div></fieldset>
+        <label class="upload-label"><span>＋ ファイルを添付</span><input name="files" type="file" multiple><small>10件まで / 1件6MiBまで</small></label>
+        <div class="selected-files"></div><div class="staged-files"></div>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="primary">提出する</button>
+        <p class="muted submission-note">再提出できます。締切後の提出には遅延の表示が付きます。</p>
+      </form>
+    </div>
+  </template>
+</body>
+</html>
