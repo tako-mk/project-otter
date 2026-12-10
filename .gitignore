@@ -43,3 +43,5 @@ data/
 images/
 
 token.txt
+# Private runtime state
+.run/
